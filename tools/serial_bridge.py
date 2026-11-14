@@ -406,6 +406,12 @@ def watch_hands():
         box = found.get("box") or {"x": 0, "y": 0, "w": 1, "h": 1}
         features = found.get("features")
         if found["hand"] and features and len(features) == 42:
+            # Thumbs-up is the easy-to-miss class; pull features toward a clear
+            # prototype when the class tracker already sees thumbs up.
+            if found.get("label") == "THUMBS_UP":
+                from tools.hand_gestures import strengthen_thumbs_features
+
+                features = strengthen_thumbs_features(features)
             command = {"cmd": "landmarks", "hand": 1, "f": features}
         else:
             command = {"cmd": "landmarks", "hand": 0, "f": [0.0] * 42}

@@ -52,6 +52,8 @@ static_assert(kConvOut1 == 31, "conv spatial size drifted");
 static_assert(kConvOut2 == 15, "conv spatial size drifted");
 static_assert(kConvOut3 == 7, "conv spatial size drifted");
 
-static constexpr float kDefaultThreshold = 0.70f;
-static constexpr float kDefaultNeutralFloor = 0.40f;
+// Index-up / thumbs-up often peak around 0.45-0.55 on live hands.
+// Keep keys the same; only the fire bar is lower so those poses can tap.
+static constexpr float kDefaultThreshold = 0.45f;
+static constexpr float kDefaultNeutralFloor = 0.22f;
 static constexpr uint32_t kDefaultCooldownMs = 700;

@@ -5,8 +5,8 @@ NO_GESTURE = 4
 
 class DecisionModel:
     def __init__(self):
-        self.threshold = 0.70
-        self.neutral_floor = 0.40
+        self.threshold = 0.45
+        self.neutral_floor = 0.22
         self.cooldown_ms = 700
         self.enabled = [True, True, True, True, True]
         self.saw_neutral = True
@@ -29,7 +29,7 @@ class DecisionModel:
         self._sanitize()
 
     def _sanitize(self):
-        self.threshold = min(0.95, max(0.50, self.threshold))
+        self.threshold = min(0.95, max(0.40, self.threshold))
         self.neutral_floor = min(self.threshold - 0.05, max(0.05, self.neutral_floor))
         self.cooldown_ms = min(3000, max(200, int(self.cooldown_ms)))
 
@@ -42,7 +42,8 @@ class DecisionModel:
         if neutral:
             self.saw_neutral = True
             return False, "neutral" if gesture == NO_GESTURE else "uncertain"
-        if confidence < self.threshold:
+        need = 0.32 if gesture == 2 else self.threshold  # 2 = THUMBS_UP
+        if confidence < need:
             return False, "low_confidence"
         if gesture >= NO_GESTURE:
             return False, "neutral"

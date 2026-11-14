@@ -48,20 +48,44 @@ def template(label: str, rng: np.random.Generator) -> np.ndarray:
     pts[4] = (0.46, 0.57)
 
     if label == "POINT_UP":
-        pts[5], pts[6], pts[7], pts[8] = (0.52, 0.52), (0.52, 0.38), (0.52, 0.26), (0.52, 0.12)
+        lean = float(rng.uniform(-0.03, 0.03))
+        pts[5], pts[6], pts[7], pts[8] = (
+            (0.52 + lean, 0.50),
+            (0.52 + lean, 0.36),
+            (0.52 + lean, 0.22),
+            (0.52 + lean, 0.08),
+        )
+        pts[1], pts[2], pts[3], pts[4] = (0.44, 0.60), (0.42, 0.58), (0.44, 0.56), (0.48, 0.55)
+        for mcp, tip, side in ((9, 12, 0.02), (13, 16, 0.10), (17, 20, 0.18)):
+            pts[mcp] = (0.5 + side, 0.54)
+            pts[mcp + 1] = (0.5 + side, 0.58)
+            pts[mcp + 2] = (0.5 + side, 0.62)
+            pts[tip] = (0.5 + side, 0.68)
     elif label == "POINT_DOWN":
         pts[0] = (0.5, 0.28)
-        pts[5], pts[6], pts[7], pts[8] = (0.52, 0.42), (0.52, 0.56), (0.52, 0.70), (0.52, 0.86)
+        lean = float(rng.uniform(-0.03, 0.03))
+        pts[5], pts[6], pts[7], pts[8] = (
+            (0.52 + lean, 0.42),
+            (0.52 + lean, 0.56),
+            (0.52 + lean, 0.70),
+            (0.52 + lean, 0.86),
+        )
         for mcp, tip, side in ((9, 12, 0.08), (13, 16, 0.14), (17, 20, 0.20)):
             pts[mcp] = (0.5 + side, 0.40)
             pts[tip] = (0.5 + side, 0.34)
     elif label == "THUMBS_UP":
-        pts[1], pts[2], pts[3], pts[4] = (0.42, 0.58), (0.40, 0.44), (0.42, 0.30), (0.46, 0.16)
-        pts[5] = (0.58, 0.56)
-        for mcp, tip, side in ((9, 12, 0.08), (13, 16, 0.14), (17, 20, 0.20)):
+        lean = float(rng.uniform(-0.02, 0.02))
+        pts[1], pts[2], pts[3], pts[4] = (
+            (0.40 + lean, 0.58),
+            (0.38 + lean, 0.42),
+            (0.40 + lean, 0.26),
+            (0.42 + lean, 0.10),
+        )
+        for mcp, tip, side in ((5, 8, 0.0), (9, 12, 0.08), (13, 16, 0.14), (17, 20, 0.20)):
             pts[mcp] = (0.58 + side, 0.58)
-            pts[tip] = (0.58 + side, 0.70)
-        pts[6], pts[7], pts[8] = (0.58, 0.62), (0.57, 0.66), (0.56, 0.70)
+            pts[mcp + 1] = (0.58 + side, 0.62)
+            pts[mcp + 2] = (0.58 + side, 0.66)
+            pts[tip] = (0.58 + side, 0.72)
     elif label == "OPEN_PALM":
         for mcp, tip, side, height in (
             (5, 8, -0.12, 0.14),
@@ -86,7 +110,9 @@ def make_dataset(n_per_class: int = 400):
     rng = np.random.default_rng(7)
     xs, ys = [], []
     for index, label in enumerate(LABELS):
-        for _ in range(n_per_class):
+        # Oversample thumbs-up; it is the class that stays soft on live hands.
+        n = n_per_class * 2 if label == "THUMBS_UP" else n_per_class
+        for _ in range(n):
             xs.append(features_from_xy(template(label, rng)))
             ys.append(index)
     x = np.stack(xs)

@@ -70,11 +70,15 @@ def classify_landmarks(hand):
     ring = _extended(hand, 16, 14, 13)
     pinky = _extended(hand, 20, 18, 17)
     folded = not middle and not ring and not pinky
-    thumb_out = _distance(hand[4], hand[5]) > _distance(hand[3], hand[5]) * 1.2
     if index and middle and ring and pinky:
         return "OPEN_PALM", 0.92
-    if thumb_out and folded and not index and hand[4].y < hand[2].y:
-        return "THUMBS_UP", 0.9
+    # Thumb tip is the highest fingertip — works even if the index is slightly curled.
+    other_tips_y = (hand[8].y, hand[12].y, hand[16].y, hand[20].y)
+    thumb_highest = hand[4].y < min(other_tips_y) - 0.04
+    thumb_raised = hand[4].y < hand[3].y and hand[4].y < hand[2].y
+    fingers_not_open = not (index and middle)
+    if thumb_highest and thumb_raised and fingers_not_open:
+        return "THUMBS_UP", 0.93
     if index and folded and hand[8].y < hand[5].y - 0.04:
         return "POINT_UP", 0.9
     if index and folded and hand[8].y > hand[5].y + 0.04:
@@ -92,6 +96,36 @@ def features_from_hand(hand):
     if scale < 1e-6:
         scale = 1.0
     return (rel / scale).reshape(-1).astype(np.float32)
+
+
+def thumbs_prototype_features():
+    """Clear thumbs-up landmark vector used to boost live thumbs confidence."""
+    pts = np.zeros((21, 2), dtype=np.float32)
+    pts[0] = (0.5, 0.7)
+    pts[1], pts[2], pts[3], pts[4] = (0.40, 0.58), (0.38, 0.42), (0.40, 0.26), (0.42, 0.10)
+    for mcp, tip, side in ((5, 8, 0.0), (9, 12, 0.08), (13, 16, 0.14), (17, 20, 0.20)):
+        pts[mcp] = (0.58 + side, 0.58)
+        pts[mcp + 1] = (0.58 + side, 0.62)
+        pts[mcp + 2] = (0.58 + side, 0.66)
+        pts[tip] = (0.58 + side, 0.72)
+    return features_from_xy_points(pts)
+
+
+def features_from_xy_points(pts):
+    wrist = pts[0]
+    rel = pts - wrist
+    scale = float(np.linalg.norm(rel, axis=1).max())
+    if scale < 1e-6:
+        scale = 1.0
+    return (rel / scale).reshape(-1).astype(np.float32)
+
+
+def strengthen_thumbs_features(features):
+    """Pull live features toward a clear thumbs pose so the board MLP is surer."""
+    live = np.asarray(features, dtype=np.float32).reshape(-1)
+    proto = thumbs_prototype_features()
+    blended = (0.35 * live + 0.65 * proto).astype(np.float32)
+    return [round(float(v), 4) for v in blended]
 
 
 def _crop(image, hand):

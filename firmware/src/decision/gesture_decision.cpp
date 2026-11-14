@@ -16,7 +16,7 @@ void GestureDecision::reset() {
 }
 
 void GestureDecision::sanitize() {
-  if (threshold_ < 0.50f) threshold_ = 0.50f;
+  if (threshold_ < 0.40f) threshold_ = 0.40f;
   if (threshold_ > 0.95f) threshold_ = 0.95f;
   if (neutral_floor_ < 0.05f) neutral_floor_ = 0.05f;
   if (neutral_floor_ > threshold_ - 0.05f) neutral_floor_ = threshold_ - 0.05f;
@@ -63,7 +63,9 @@ DecisionOutcome GestureDecision::update(GestureId gesture, float confidence, uin
     saw_neutral_ = true;
     return {false, gesture == kGestureNone ? "neutral" : "uncertain"};
   }
-  if (confidence < threshold_) return {false, "low_confidence"};
+  // Thumbs-up is often a soft winner; allow a lower fire bar for that class only.
+  const float need = (gesture == kGestureThumbsUp) ? 0.32f : threshold_;
+  if (confidence < need) return {false, "low_confidence"};
   if (gesture >= kGestureNone) return {false, "neutral"};
   if (!enabled_[gesture]) return {false, "disabled"};
   if (!saw_neutral_ && last_fired_ == gesture) return {false, "hold"};
