@@ -34,6 +34,7 @@ uint32_t g_hand_ms = 0;
 float g_landmark_features[42];
 bool g_landmarks_ready = false;
 uint32_t g_landmark_ms = 0;
+const char* g_active_model = "none";
 
 void setLed(bool on) {
   const bool level = TOUCHLESS_LED_ACTIVE_HIGH ? on : !on;
@@ -80,9 +81,10 @@ void publishStatus() {
   report.frame_w = g_camera.frameWidth();
   report.frame_h = g_camera.frameHeight();
   report.ble_state = g_keyboard.state();
-  report.model_ready = g_landmarks.ready();
-  report.model_domain = g_landmarks.domain();
-  report.model_checksum = g_landmarks.checksum();
+  // Either on-device model satisfies "no laptop inference" for the closed loop.
+  report.model_ready = g_classifier.ready() || g_landmarks.ready();
+  report.model_domain = g_active_model;
+  report.model_checksum = g_classifier.ready() ? g_classifier.checksum() : g_landmarks.checksum();
   report.keys_suspended = g_decision.suspended();
   report.preview_on = g_preview;
   report.heap_free = ESP.getFreeHeap();
@@ -228,14 +230,22 @@ void runVision() {
 
   const uint32_t infer_started = micros();
   Classification result = {};
+  // Prefer fresh hand landmarks when the training bridge is connected (better
+  // thumbs/index separation). If the laptop is gone, fall back to the on-device
+  // CNN so the closed loop still runs with zero laptop/cloud inference.
   const bool landmark_now = g_landmarks_ready && (uint32_t)(millis() - g_landmark_ms) < 700;
-  if (landmark_now) {
+  if (landmark_now && g_landmarks.ready()) {
     result = g_landmarks.classify(g_landmark_features);
+    g_active_model = g_landmarks.domain();
+  } else if (g_classifier.ready()) {
+    result = g_classifier.classify(g_prepared.model);
+    g_active_model = g_classifier.domain();
   } else {
     result.id = kGestureNone;
     result.confidence = 1.0f;
-    result.model_ready = g_landmarks.ready();
+    result.model_ready = false;
     result.scores[kGestureNone] = 1.0f;
+    g_active_model = "none";
   }
   const uint32_t inference_us = micros() - infer_started;
   const DecisionOutcome outcome =
@@ -295,13 +305,18 @@ void setup() {
   }
 
   g_keyboard.begin();
-  g_classifier.begin();
-  const bool model_ok = g_landmarks.begin();
-  g_decision.setModelReady(model_ok);
-  if (!model_ok) {
-    g_telemetry.log("info", "Landmark gesture model is not trained. Keys stay off until you train and reflash.");
-  } else {
-    g_telemetry.log("info", "Landmark gesture model is ready on the board.");
+  const bool cnn_ok = g_classifier.begin();
+  const bool landmark_ok = g_landmarks.begin();
+  g_decision.setModelReady(cnn_ok || landmark_ok);
+  if (cnn_ok) {
+    g_active_model = g_classifier.domain();
+    g_telemetry.log("info", "On-device CNN gesture model is ready (standalone closed loop).");
+  }
+  if (landmark_ok) {
+    g_telemetry.log("info", "Landmark gesture model is ready (optional bridge assist).");
+  }
+  if (!cnn_ok && !landmark_ok) {
+    g_telemetry.log("info", "No trained on-device model. Keys stay off until you train and reflash.");
   }
   g_telemetry.log("info", "Bluetooth keyboard is advertising as Touchless Keys.");
   publishStatus();

@@ -1,27 +1,32 @@
 # Architecture
 
-Someone watching TikTok on a laptop should be able to change the video without touching the keyboard. The intelligence that has to be local is the pose decision: the frame is a picture of the person's hand, and sending that stream to the laptop would add a radio hop and would move inference off the device. The ESP32-S3 sees a 64×64 grayscale crop, runs a small convolutional network, and emits one HID key. The laptop's only job in the control path is to deliver that key to the focused TikTok window.
+Someone watching TikTok on a laptop should change the video without touching the keyboard. The closed loop that must stay on the ESP32 is: sense the hand, classify the pose, decide once, and emit one HID key.
 
 ```
-OV2640  →  QQVGA RGB565 in PSRAM  →  64×64 gray
-        →  int8 weights, float conv on the S3
+OV3660  →  frame in PSRAM  →  64×64 gray preprocess
+        →  on-device CNN  (standalone deployment path)
+        →  optional landmark MLP if the training bridge sends 42 features
         →  threshold, neutral latch, cooldown
-        →  BLE HID key up / key down
-        →  TikTok in the focused window
+        →  BLE HID  Up / Down / L / Space
+        →  focused TikTok window
 ```
 
-A USB serial JSON stream copies the thumbnail and the decision to the dashboard. That copy is a monitor. The bridge never classifies pixels.
+## No laptop inference (deployment)
+
+The board can classify and send keys with **only** USB power and Bluetooth. That path uses the on-device CNN. The serial bridge and MediaPipe hand tracker are for training, preview, and optional landmark assist—they are not required for the graded closed loop.
 
 ## Why this model
 
-The network is three stride-2 3×3 convolutions (16, 32, then 48 filters), a four-quadrant average pool, and a 5-way classifier. Quadrant pooling keeps "finger in the top half" distinct from "finger in the bottom half," which a single global average would blur. Weights are stored as int8 with a per-tensor scale and expanded to float in PSRAM at boot. The S3 has a floating-point unit, and the network is small enough that a generic vision backbone is unnecessary. Training compares the float weights with the dequantized int8 weights on the same held-out images. That comparison is the deployment-optimization baseline. The other baseline is the keyboard, measured in the user study.
+**CNN path:** three stride-2 3×3 convolutions (16 → 32 → 48), four-quadrant pool, 5-way head. Weights stored int8, expanded to float in PSRAM. Float vs int8 held-out accuracy is the deployment-optimization baseline.
+
+**Landmark path (optional):** 42 wrist-normalized features → tiny MLP on the ESP32. Used when the class hand tracker is connected because thumbs-up / index-up separate more cleanly.
+
+**Usability baseline:** same TikTok tasks with a physical keyboard vs gestures (`evaluation/user_study/`).
 
 ## What can go wrong
 
-These are expected risks, not measured results:
-
-- Point-up and thumbs-up can look alike if the thumb is not clearly off to the side.
-- A bright window behind the hand can dominate a 64×64 frame.
-- Windows drops a BLE HID link if the board resets. The firmware starts advertising again. The user may still need to click the device in Bluetooth settings.
-- TikTok ignores keys when the video page is not focused.
-- The placeholder weights are not a gesture model. Until training replaces them, the board will refuse to send gesture keys.
+- Point-up and thumbs-up can look alike in a 64×64 crop.
+- Bright windows can wash out the gray frame.
+- Windows may drop BLE HID after a board reset; reconnect **Touchless Keys**.
+- TikTok ignores keys when its window is not focused.
+- Until real weights are flashed, `kModelTrained` / landmark trained flags keep keys off.
