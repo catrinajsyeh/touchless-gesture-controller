@@ -17,7 +17,7 @@ OUT_CPP = ROOT / "firmware" / "src" / "gesture_recognition" / "landmark_weights.
 OUT_H = ROOT / "firmware" / "src" / "gesture_recognition" / "landmark_weights.h"
 OUT_NPZ = ROOT / "model" / "deployment" / "landmark_weights.npz"
 OUT_METRICS = ROOT / "model" / "deployment" / "landmark_metrics.json"
-LABELS = ["POINT_UP", "POINT_DOWN", "THUMBS_UP", "OPEN_PALM", "NO_GESTURE"]
+LABELS = ["POINT_UP", "POINT_DOWN", "THUMBS_UP", "OPEN_PALM", "FIST", "C_HAND", "THUMB_LEFT", "THUMB_RIGHT", "NO_GESTURE"]
 HIDDEN = 24
 INPUT = 42
 
@@ -98,6 +98,30 @@ def template(label: str, rng: np.random.Generator) -> np.ndarray:
             pts[mcp + 2] = (0.5 + side, 0.22)
             pts[tip] = (0.5 + side, height)
         pts[1], pts[2], pts[3], pts[4] = (0.38, 0.58), (0.32, 0.50), (0.28, 0.42), (0.24, 0.34)
+    elif label == "FIST":
+        pts[5], pts[6], pts[7], pts[8] = (0.58, 0.55), (0.58, 0.62), (0.57, 0.64), (0.56, 0.66)
+        pts[9], pts[10], pts[11], pts[12] = (0.66, 0.56), (0.66, 0.64), (0.65, 0.66), (0.64, 0.68)
+        pts[13], pts[14], pts[15], pts[16] = (0.74, 0.58), (0.74, 0.66), (0.73, 0.68), (0.72, 0.70)
+        pts[17], pts[18], pts[19], pts[20] = (0.80, 0.60), (0.80, 0.68), (0.79, 0.70), (0.78, 0.72)
+        pts[1], pts[2], pts[3], pts[4] = (0.50, 0.62), (0.54, 0.66), (0.56, 0.68), (0.54, 0.64)
+    elif label == "C_HAND":
+        pts[5], pts[6], pts[7], pts[8] = (0.56, 0.60), (0.48, 0.66), (0.50, 0.64), (0.52, 0.62)
+        pts[9], pts[10], pts[11], pts[12] = (0.64, 0.60), (0.66, 0.68), (0.65, 0.70), (0.64, 0.72)
+        pts[13], pts[14], pts[15], pts[16] = (0.72, 0.62), (0.74, 0.70), (0.73, 0.72), (0.72, 0.74)
+        pts[17], pts[18], pts[19], pts[20] = (0.78, 0.64), (0.80, 0.72), (0.79, 0.74), (0.78, 0.76)
+        pts[1], pts[2], pts[3], pts[4] = (0.46, 0.68), (0.40, 0.72), (0.36, 0.68), (0.40, 0.62)
+    elif label == "THUMB_LEFT":
+        pts[5], pts[6], pts[7], pts[8] = (0.58, 0.58), (0.58, 0.66), (0.57, 0.68), (0.56, 0.70)
+        pts[9], pts[10], pts[11], pts[12] = (0.66, 0.58), (0.66, 0.66), (0.65, 0.69), (0.64, 0.72)
+        pts[13], pts[14], pts[15], pts[16] = (0.74, 0.60), (0.74, 0.68), (0.73, 0.71), (0.72, 0.74)
+        pts[17], pts[18], pts[19], pts[20] = (0.80, 0.62), (0.80, 0.70), (0.79, 0.73), (0.78, 0.76)
+        pts[1], pts[2], pts[3], pts[4] = (0.46, 0.66), (0.34, 0.66), (0.22, 0.66), (0.12, 0.66)
+    elif label == "THUMB_RIGHT":
+        pts[5], pts[6], pts[7], pts[8] = (0.42, 0.58), (0.42, 0.64), (0.43, 0.63), (0.44, 0.62)
+        pts[9], pts[10], pts[11], pts[12] = (0.50, 0.58), (0.50, 0.64), (0.51, 0.63), (0.52, 0.62)
+        pts[13], pts[14], pts[15], pts[16] = (0.58, 0.60), (0.58, 0.66), (0.59, 0.65), (0.60, 0.64)
+        pts[17], pts[18], pts[19], pts[20] = (0.66, 0.62), (0.66, 0.68), (0.67, 0.67), (0.68, 0.66)
+        pts[1], pts[2], pts[3], pts[4] = (0.58, 0.66), (0.70, 0.66), (0.82, 0.66), (0.94, 0.66)
     else:
         # messy / ambiguous
         pts += rng.normal(0, 0.05, pts.shape).astype(np.float32)

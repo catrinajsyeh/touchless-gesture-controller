@@ -12,8 +12,12 @@ enum GestureId : uint8_t {
   kGesturePointDown = 1,
   kGestureThumbsUp = 2,
   kGestureOpenPalm = 3,
-  kGestureNone = 4,
-  kGestureCount = 5
+  kGestureFist = 4,
+  kGestureCHand = 5,
+  kGestureThumbLeft = 6,
+  kGestureThumbRight = 7,
+  kGestureNone = 8,
+  kGestureCount = 9
 };
 
 struct GestureBinding {
@@ -28,7 +32,11 @@ struct GestureBinding {
 // USB HID keyboard usages. L is 0x0F because 'a' is 0x04.
 static constexpr uint8_t kHidArrowUp = 0x52;
 static constexpr uint8_t kHidArrowDown = 0x51;
+static constexpr uint8_t kHidArrowLeft = 0x50;
+static constexpr uint8_t kHidArrowRight = 0x4F;
 static constexpr uint8_t kHidKeyL = 0x0F;
+static constexpr uint8_t kHidKeyM = 0x10;
+static constexpr uint8_t kHidKeyC = 0x06;
 static constexpr uint8_t kHidSpace = 0x2C;
 
 static const GestureBinding kBindings[kGestureCount] = {
@@ -36,6 +44,10 @@ static const GestureBinding kBindings[kGestureCount] = {
     {kGesturePointDown, "POINT_DOWN", "ArrowDown", "Previous video", kHidArrowDown, true},
     {kGestureThumbsUp, "THUMBS_UP", "KeyL", "Like", kHidKeyL, true},
     {kGestureOpenPalm, "OPEN_PALM", "Space", "Play or pause", kHidSpace, true},
+    {kGestureFist, "FIST", "KeyM", "Mute", kHidKeyM, true},
+    {kGestureCHand, "C_HAND", "KeyC", "Captions", kHidKeyC, true},
+    {kGestureThumbLeft, "THUMB_LEFT", "ArrowLeft", "Seek back", kHidArrowLeft, true},
+    {kGestureThumbRight, "THUMB_RIGHT", "ArrowRight", "Seek forward", kHidArrowRight, true},
     {kGestureNone, "NO_GESTURE", "", "No command", 0, false},
 };
 
@@ -52,8 +64,10 @@ static_assert(kConvOut1 == 31, "conv spatial size drifted");
 static_assert(kConvOut2 == 15, "conv spatial size drifted");
 static_assert(kConvOut3 == 7, "conv spatial size drifted");
 
-// Index-up / thumbs-up often peak around 0.45-0.55 on live hands.
-// Keep keys the same; only the fire bar is lower so those poses can tap.
+// Index-up often lands near 40% on a live hand, so its key bar is lower.
+// Open palm stays on the default bar and sends Space (play/pause).
 static constexpr float kDefaultThreshold = 0.45f;
+static constexpr float kPointUpFireThreshold = 0.35f;
+static constexpr float kThumbsUpFireThreshold = 0.32f;
 static constexpr float kDefaultNeutralFloor = 0.22f;
 static constexpr uint32_t kDefaultCooldownMs = 700;

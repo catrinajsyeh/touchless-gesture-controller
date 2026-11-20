@@ -102,10 +102,12 @@ bool GestureClassifier::begin() {
   const int w1 = kFilters1 * 3 * 3;
   const int w2 = kFilters2 * kFilters1 * 3 * 3;
   const int w3 = kFilters3 * kFilters2 * 3 * 3;
-  const int wd = kGestureCount * kFilters3 * kPoolRegions;
+  const int pools = kFilters3 * kPoolRegions;
+  const bool full_head = kBdCount == kGestureCount && kWdCount == kGestureCount * pools;
+  const bool legacy_head = kBdCount == 5 && kWdCount == 5 * pools;
   if (!kModelTrained) return false;
   if (kW1Count != w1 || kB1Count != kFilters1 || kW2Count != w2 || kB2Count != kFilters2 ||
-      kW3Count != w3 || kB3Count != kFilters3 || kWdCount != wd || kBdCount != kGestureCount) {
+      kW3Count != w3 || kB3Count != kFilters3 || (!full_head && !legacy_head)) {
     return false;
   }
   w1_ = allocFloats(w1);
@@ -114,8 +116,8 @@ bool GestureClassifier::begin() {
   b2_ = allocFloats(kFilters2);
   w3_ = allocFloats(w3);
   b3_ = allocFloats(kFilters3);
-  wd_ = allocFloats(wd);
-  bd_ = allocFloats(kGestureCount);
+  wd_ = allocFloats(kWdCount);
+  bd_ = allocFloats(kBdCount);
   a1_ = allocFloats(kConvOut1 * kConvOut1 * kFilters1);
   a2_ = allocFloats(kConvOut2 * kConvOut2 * kFilters2);
   a3_ = allocFloats(kConvOut3 * kConvOut3 * kFilters3);
@@ -131,8 +133,8 @@ bool GestureClassifier::begin() {
   expand(b2_, kB2q, kFilters2, kB2Scale);
   expand(w3_, kW3q, w3, kW3Scale);
   expand(b3_, kB3q, kFilters3, kB3Scale);
-  expand(wd_, kWdq, wd, kWdScale);
-  expand(bd_, kBdq, kGestureCount, kBdScale);
+  expand(wd_, kWdq, kWdCount, kWdScale);
+  expand(bd_, kBdq, kBdCount, kBdScale);
   ready_ = true;
   return true;
 }
@@ -155,15 +157,27 @@ Classification GestureClassifier::classify(const float* input) {
   quadrantPool(a3, kFilters3, kConvOut3, kConvOut3, pooled);
 
   Classification result = {};
-  dense(pooled, kFilters3 * kPoolRegions, wd_, bd_, kGestureCount, result.scores);
-  softmax(result.scores, kGestureCount);
+  const int head = kBdCount;
+  float raw[kGestureCount];
+  for (int i = 0; i < kGestureCount; ++i) raw[i] = 0.0f;
+  dense(pooled, kFilters3 * kPoolRegions, wd_, bd_, head, raw);
+  softmax(raw, head);
 
   int best = 0;
-  for (int i = 1; i < kGestureCount; ++i) {
-    if (result.scores[i] > result.scores[best]) best = i;
+  for (int i = 1; i < head; ++i) {
+    if (raw[i] > raw[best]) best = i;
   }
-  result.id = (GestureId)best;
-  result.confidence = result.scores[best];
+  // The checked-in camera weights are the original 5 classes. New poses are
+  // inferred from landmarks until those weights are retrained.
+  static const GestureId kLegacyHead[5] = {
+      kGesturePointUp, kGesturePointDown, kGestureThumbsUp, kGestureOpenPalm, kGestureNone};
+  result.id = head == kGestureCount ? (GestureId)best : kLegacyHead[best];
+  for (int i = 0; i < kGestureCount; ++i) result.scores[i] = 0.0f;
+  for (int i = 0; i < head; ++i) {
+    const int slot = head == kGestureCount ? i : (int)kLegacyHead[i];
+    result.scores[slot] = raw[i];
+  }
+  result.confidence = raw[best];
   result.model_ready = true;
   result.checksum = kModelChecksum;
   return result;

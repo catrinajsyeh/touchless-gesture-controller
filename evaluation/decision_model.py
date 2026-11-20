@@ -1,6 +1,10 @@
 """Decision rules mirrored by firmware/src/decision/gesture_decision.cpp."""
 
-NO_GESTURE = 4
+POINT_UP = 0
+THUMBS_UP = 2
+NO_GESTURE = 8
+POINT_UP_FIRE = 0.35
+THUMBS_UP_FIRE = 0.32
 
 
 class DecisionModel:
@@ -8,7 +12,7 @@ class DecisionModel:
         self.threshold = 0.45
         self.neutral_floor = 0.22
         self.cooldown_ms = 700
-        self.enabled = [True, True, True, True, True]
+        self.enabled = [True] * 9
         self.saw_neutral = True
         self.has_fired = False
         self.model_ready = False
@@ -42,7 +46,12 @@ class DecisionModel:
         if neutral:
             self.saw_neutral = True
             return False, "neutral" if gesture == NO_GESTURE else "uncertain"
-        need = 0.32 if gesture == 2 else self.threshold  # 2 = THUMBS_UP
+        if gesture == THUMBS_UP:
+            need = THUMBS_UP_FIRE
+        elif gesture == POINT_UP:
+            need = POINT_UP_FIRE
+        else:
+            need = self.threshold
         if confidence < need:
             return False, "low_confidence"
         if gesture >= NO_GESTURE:

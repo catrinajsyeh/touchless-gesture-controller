@@ -5,6 +5,10 @@ const POSES = [
   { id: "POINT_DOWN", name: "Index down", how: "Point one finger down" },
   { id: "THUMBS_UP", name: "Thumbs up", how: "Thumb up, other fingers closed" },
   { id: "OPEN_PALM", name: "Open palm", how: "Open hand, fingers spread" },
+  { id: "FIST", name: "Closed fist", how: "All fingers closed, thumb tucked" },
+  { id: "C_HAND", name: "C shape", how: "Thumb and index make a C" },
+  { id: "THUMB_LEFT", name: "Thumb left", how: "Thumb points left, other fingers closed" },
+  { id: "THUMB_RIGHT", name: "Thumb right", how: "Thumb points right, other fingers closed" },
   { id: "NO_GESTURE", name: "No gesture", how: "No hand in the picture" },
 ];
 
@@ -117,7 +121,10 @@ function renderHand() {
   let detail = "The skeleton is the hand. The word is the model on the board.";
   if (hand && hand.hand === false) {
     text = "No hand in frame";
-    detail = "Your face is ignored until a hand is found.";
+    detail = "Idle. No key is sent until a hand is in the picture.";
+  } else if (inference && inference.gesture === "NO_GESTURE") {
+    text = "Unrecognized gesture";
+    detail = "Not a command. Open palm sends Space to play or pause.";
   } else if (inference && inference.gesture) {
     text = NAMES[inference.gesture] || inference.gesture;
     detail = `Model confidence ${Math.round((inference.confidence || 0) * 100)}%`;

@@ -1,26 +1,26 @@
 {
   "counts": {
-    "POINT_UP": 40,
-    "POINT_DOWN": 45,
+    "POINT_UP": 50,
+    "POINT_DOWN": 55,
     "THUMBS_UP": 39,
-    "OPEN_PALM": 20,
-    "NO_GESTURE": 20
+    "OPEN_PALM": 30,
+    "NO_GESTURE": 30
   },
   "float32": {
-    "accuracy": 0.8787878787878788,
+    "accuracy": 0.975609756097561,
     "confusion_matrix": [
       [
-        8,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
         9,
         0,
         0,
+        1,
+        0
+      ],
+      [
+        0,
+        11,
+        0,
+        0,
         0
       ],
       [
@@ -34,15 +34,15 @@
         0,
         0,
         0,
-        4,
+        6,
         0
       ],
       [
         0,
-        1,
         0,
-        3,
-        0
+        0,
+        0,
+        6
       ]
     ],
     "labels": [
@@ -55,15 +55,15 @@
     "per_class": {
       "POINT_UP": {
         "precision": 1.0,
-        "recall": 1.0,
-        "support": 8,
+        "recall": 0.9,
+        "support": 10,
         "false_positive_rate_on_no_gesture": 0.0
       },
       "POINT_DOWN": {
-        "precision": 0.9,
+        "precision": 1.0,
         "recall": 1.0,
-        "support": 9,
-        "false_positive_rate_on_no_gesture": 0.25
+        "support": 11,
+        "false_positive_rate_on_no_gesture": 0.0
       },
       "THUMBS_UP": {
         "precision": 1.0,
@@ -72,33 +72,33 @@
         "false_positive_rate_on_no_gesture": 0.0
       },
       "OPEN_PALM": {
-        "precision": 0.5714285714285714,
+        "precision": 0.8571428571428571,
         "recall": 1.0,
-        "support": 4,
-        "false_positive_rate_on_no_gesture": 0.75
+        "support": 6,
+        "false_positive_rate_on_no_gesture": 0.0
       },
       "NO_GESTURE": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "support": 4
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 6
       }
     }
   },
   "int8_dequantized": {
-    "accuracy": 0.8787878787878788,
+    "accuracy": 0.975609756097561,
     "confusion_matrix": [
       [
-        8,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
         9,
         0,
         0,
+        1,
+        0
+      ],
+      [
+        0,
+        11,
+        0,
+        0,
         0
       ],
       [
@@ -112,15 +112,15 @@
         0,
         0,
         0,
-        4,
+        6,
         0
       ],
       [
         0,
-        1,
         0,
-        3,
-        0
+        0,
+        0,
+        6
       ]
     ],
     "labels": [
@@ -133,15 +133,15 @@
     "per_class": {
       "POINT_UP": {
         "precision": 1.0,
-        "recall": 1.0,
-        "support": 8,
+        "recall": 0.9,
+        "support": 10,
         "false_positive_rate_on_no_gesture": 0.0
       },
       "POINT_DOWN": {
-        "precision": 0.9,
+        "precision": 1.0,
         "recall": 1.0,
-        "support": 9,
-        "false_positive_rate_on_no_gesture": 0.25
+        "support": 11,
+        "false_positive_rate_on_no_gesture": 0.0
       },
       "THUMBS_UP": {
         "precision": 1.0,
@@ -150,20 +150,20 @@
         "false_positive_rate_on_no_gesture": 0.0
       },
       "OPEN_PALM": {
-        "precision": 0.5714285714285714,
+        "precision": 0.8571428571428571,
         "recall": 1.0,
-        "support": 4,
-        "false_positive_rate_on_no_gesture": 0.75
+        "support": 6,
+        "false_positive_rate_on_no_gesture": 0.0
       },
       "NO_GESTURE": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "support": 4
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 6
       }
     }
   },
   "float_weight_bytes": 78548,
   "int8_weight_bytes": 19637,
-  "checksum": 4294952479,
+  "checksum": 4294954672,
   "note": "Accuracy is on the held-out images from this dataset, not on the user study."
 }

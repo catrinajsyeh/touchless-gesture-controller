@@ -63,8 +63,10 @@ DecisionOutcome GestureDecision::update(GestureId gesture, float confidence, uin
     saw_neutral_ = true;
     return {false, gesture == kGestureNone ? "neutral" : "uncertain"};
   }
-  // Thumbs-up is often a soft winner; allow a lower fire bar for that class only.
-  const float need = (gesture == kGestureThumbsUp) ? 0.32f : threshold_;
+  // Index-up often peaks near 40% on a live hand. Thumbs-up is softer still.
+  const float need = (gesture == kGestureThumbsUp) ? kThumbsUpFireThreshold
+                     : (gesture == kGesturePointUp) ? kPointUpFireThreshold
+                                                    : threshold_;
   if (confidence < need) return {false, "low_confidence"};
   if (gesture >= kGestureNone) return {false, "neutral"};
   if (!enabled_[gesture]) return {false, "disabled"};

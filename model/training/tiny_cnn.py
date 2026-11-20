@@ -7,7 +7,7 @@ import numpy as np
 
 FILTERS = (16, 32, 48)
 INPUT_SIZE = 64
-CLASSES = 5
+CLASSES = 9
 
 
 def conv_s2(x, weight, bias):

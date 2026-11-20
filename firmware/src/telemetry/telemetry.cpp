@@ -122,16 +122,21 @@ void Telemetry::status(const StatusReport& report) {
 }
 
 void Telemetry::inference(const InferenceReport& report) {
-  char scores[96];
-  scores[0] = '\0';
+  char scores[160];
+  int used = 0;
+  scores[used++] = '[';
+  scores[used] = '\0';
   if (report.scores != nullptr) {
-    snprintf(scores, sizeof(scores), "[%.3f,%.3f,%.3f,%.3f,%.3f]", report.scores[0], report.scores[1],
-             report.scores[2], report.scores[3], report.scores[4]);
-  } else {
-    snprintf(scores, sizeof(scores), "[0,0,0,0,0]");
+    for (int i = 0; i < kGestureCount && used < (int)sizeof(scores) - 8; ++i) {
+      used += snprintf(scores + used, sizeof(scores) - used, "%s%.3f", i ? "," : "", report.scores[i]);
+    }
+  }
+  if (used < (int)sizeof(scores) - 1) {
+    scores[used++] = ']';
+    scores[used] = '\0';
   }
   const char* name = kBindings[report.gesture].name;
-  char buffer[420];
+  char buffer[520];
   snprintf(buffer, sizeof(buffer),
            "{\"type\":\"inference\",\"gesture\":\"%s\",\"confidence\":%.3f,\"scores\":%s,\"inference_us\":%lu,"
            "\"e2e_us\":%lu,\"fired\":%s,\"decision\":\"%s\",\"key\":\"%s\"}",

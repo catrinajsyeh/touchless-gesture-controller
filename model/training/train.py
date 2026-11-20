@@ -114,7 +114,7 @@ def confusion(y_true, y_pred):
 def report_metrics(y_true, y_pred):
     matrix = confusion(y_true, y_pred)
     per_class = {}
-    none = len(LABELS) - 1
+    none = LABELS.index("NO_GESTURE")
     negatives = max(1, int(np.sum(y_true == none)))
     for index, name in enumerate(LABELS):
         tp = int(matrix[index, index])

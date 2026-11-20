@@ -49,6 +49,10 @@ KEYS = {
     "POINT_DOWN": "down",
     "THUMBS_UP": "l",
     "OPEN_PALM": "space",
+    "FIST": "m",
+    "C_HAND": "c",
+    "THUMB_LEFT": "left",
+    "THUMB_RIGHT": "right",
 }
 lock = threading.Lock()
 serial_port = None
