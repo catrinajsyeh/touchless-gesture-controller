@@ -5,6 +5,7 @@ running on the board. Stop this process before collect_dataset.py, because
 both need the same serial port.
 """
 
+import os
 import base64
 import json
 import sys
@@ -14,6 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import serial
+
+RECORD_LABEL = os.environ.get("RECORD_LABEL")
+REAL_CSV = Path(__file__).resolve().parent.parent / "model" / "training" / "real_landmarks.csv"
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -389,6 +393,7 @@ def watch_hands():
         return
     print("Hand tracker ready")
     seen = 0
+    last_log = 0.0
     while not stop:
         with lock:
             seq = state.get("jpeg_seq", 0)
@@ -410,6 +415,10 @@ def watch_hands():
         box = found.get("box") or {"x": 0, "y": 0, "w": 1, "h": 1}
         features = found.get("features")
         if found["hand"] and features and len(features) == 42:
+            if RECORD_LABEL and time.time() - last_log > 0.1:
+                last_log = time.time()
+                with open(REAL_CSV, "a") as f:
+                    f.write(RECORD_LABEL + "," + ",".join(f"{v:.5f}" for v in features) + "\n")
             # Thumbs-up is the easy-to-miss class; pull features toward a clear
             # prototype when the class tracker already sees thumbs up.
             if found.get("label") == "THUMBS_UP":

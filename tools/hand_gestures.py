@@ -11,11 +11,7 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
-MODEL = Path(
-    r"C:\Users\Catrina\Desktop\ECE209AS-InteractiveSystem-Workshop-main"
-    r"\ECE209AS-InteractiveSystem-Workshop-main"
-    r"\Demo1_HandInteractionPlayground\assets\hand_landmarker.task"
-)
+MODEL = Path(__file__).resolve().parent.parent / "assets" / "hand_landmarker.task"
 
 NAMES = {
     "POINT_UP": "Index up",
@@ -49,8 +45,8 @@ def tracker():
             base_options=mp.tasks.BaseOptions(model_asset_path=str(MODEL)),
             running_mode=mp.tasks.vision.RunningMode.IMAGE,
             num_hands=1,
-            min_hand_detection_confidence=0.5,
-            min_hand_presence_confidence=0.5,
+            min_hand_detection_confidence=0.3,
+            min_hand_presence_confidence=0.3,
             min_tracking_confidence=0.5,
         )
         _landmarker = mp.tasks.vision.HandLandmarker.create_from_options(options)

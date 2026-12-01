@@ -141,6 +141,11 @@ def make_dataset(n_per_class: int = 400):
             ys.append(index)
     x = np.stack(xs)
     y = np.array(ys, dtype=np.int64)
+    real_path = Path(__file__).resolve().parent / "real_landmarks.npz"
+    if real_path.exists():
+        real = np.load(real_path)
+        x = np.concatenate([x, real["x"].astype(np.float32)])
+        y = np.concatenate([y, real["y"].astype(np.int64)])
     order = rng.permutation(len(y))
     return x[order], y[order]
 

@@ -74,20 +74,21 @@ GestureId poseFromLandmarks(const float* features) {
   const bool ring = fingerExtended(features, 16, 14, 13);
   const bool pinky = fingerExtended(features, 20, 18, 17);
   const bool thumb = fingerExtended(features, 4, 3, 2);
-  if (index && middle && ring && pinky) return kGestureOpenPalm;
+  if (index && middle && ring && pinky && featY(features, 12) < featY(features, 9)) return kGestureOpenPalm;
 
   const float other_tips_y =
       fminf(fminf(featY(features, 8), featY(features, 12)), fminf(featY(features, 16), featY(features, 20)));
-  const bool thumb_highest = featY(features, 4) < other_tips_y - 0.08f;
+  const bool thumb_highest = featY(features, 4) < other_tips_y - 0.35f;
   const bool thumb_raised = featY(features, 4) < featY(features, 3) && featY(features, 4) < featY(features, 2);
-  if (thumb_highest && thumb_raised && !(index && middle)) return kGestureThumbsUp;
+  if (index && !ring && !pinky && featY(features, 8) > featY(features, 5) + 0.05f) return kGesturePointDown;
+  if (thumb_highest && thumb_raised && fabsf(featY(features, 4)) > fabsf(featX(features, 4)) + 0.3f && !(index && middle)) return kGestureThumbsUp;
 
   const bool folded = !middle && !ring && !pinky;
   // A sideways thumb is farther left or right than it is up or down.
   if (folded && !index && thumb) {
     const float dx = featX(features, 4);
     const float dy = featY(features, 4);
-    if (fabsf(dx) > fabsf(dy) + 0.08f && fabsf(dx) > 0.45f) {
+    if (fabsf(dx) > 0.5f && fabsf(dx) > fabsf(dy) * 0.75f) {
       return dx < 0.0f ? kGestureThumbLeft : kGestureThumbRight;
     }
   }
@@ -96,9 +97,6 @@ GestureId poseFromLandmarks(const float* features) {
 
   const float gap = featDist(features, 4, 8);
   const bool knuckles_out = fromWrist(features, 5) > 0.15f;
-  if (folded && !index && knuckles_out && gap > 0.22f && gap < 0.62f && fromWrist(features, 4) > 0.2f) {
-    return kGestureCHand;
-  }
   if (folded && !index && knuckles_out && !thumb && gap < 0.45f) return kGestureFist;
   return kGestureNone;
 }
