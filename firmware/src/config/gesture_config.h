@@ -13,11 +13,10 @@ enum GestureId : uint8_t {
   kGestureThumbsUp = 2,
   kGestureOpenPalm = 3,
   kGestureFist = 4,
-  kGestureCHand = 5,
-  kGestureThumbLeft = 6,
-  kGestureThumbRight = 7,
-  kGestureNone = 8,
-  kGestureCount = 9
+  kGestureThumbLeft = 5,
+  kGestureThumbRight = 6,
+  kGestureNone = 7,
+  kGestureCount = 8
 };
 
 struct GestureBinding {
@@ -36,7 +35,6 @@ static constexpr uint8_t kHidArrowLeft = 0x50;
 static constexpr uint8_t kHidArrowRight = 0x4F;
 static constexpr uint8_t kHidKeyL = 0x0F;
 static constexpr uint8_t kHidKeyM = 0x10;
-static constexpr uint8_t kHidKeyC = 0x06;
 static constexpr uint8_t kHidSpace = 0x2C;
 
 static const GestureBinding kBindings[kGestureCount] = {
@@ -45,7 +43,6 @@ static const GestureBinding kBindings[kGestureCount] = {
     {kGestureThumbsUp, "THUMBS_UP", "KeyL", "Like", kHidKeyL, true},
     {kGestureOpenPalm, "OPEN_PALM", "Space", "Play or pause", kHidSpace, true},
     {kGestureFist, "FIST", "KeyM", "Mute", kHidKeyM, false},
-    {kGestureCHand, "C_HAND", "KeyC", "Captions", kHidKeyC, false},
     {kGestureThumbLeft, "THUMB_LEFT", "ArrowLeft", "Seek back", kHidArrowLeft, true},
     {kGestureThumbRight, "THUMB_RIGHT", "ArrowRight", "Seek forward", kHidArrowRight, true},
     {kGestureNone, "NO_GESTURE", "", "No command", 0, false},

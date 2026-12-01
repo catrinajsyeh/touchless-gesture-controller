@@ -5,9 +5,9 @@ running on the board. Stop this process before collect_dataset.py, because
 both need the same serial port.
 """
 
-import os
 import base64
 import json
+import os
 import sys
 import threading
 import time
@@ -54,7 +54,6 @@ KEYS = {
     "THUMBS_UP": "l",
     "OPEN_PALM": "space",
     "FIST": "m",
-    "C_HAND": "c",
     "THUMB_LEFT": "left",
     "THUMB_RIGHT": "right",
 }

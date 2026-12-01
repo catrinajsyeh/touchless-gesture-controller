@@ -1,12 +1,11 @@
 {
-  "accuracy": 0.95575,
+  "accuracy": 0.9583333333333334,
   "labels": [
     "POINT_UP",
     "POINT_DOWN",
     "THUMBS_UP",
     "OPEN_PALM",
     "FIST",
-    "C_HAND",
     "THUMB_LEFT",
     "THUMB_RIGHT",
     "NO_GESTURE"

@@ -68,6 +68,7 @@ bool fingerExtended(const float* features, int tip, int pip, int mcp) {
 }
 
 // Wrist-normalized landmarks. Image y grows downward, so a smaller y is higher.
+// Keep this identical to tools/check_rules.py pose_from_features.
 GestureId poseFromLandmarks(const float* features) {
   const bool index = fingerExtended(features, 8, 6, 5);
   const bool middle = fingerExtended(features, 12, 10, 9);
@@ -137,7 +138,6 @@ uint8_t hidFromTestKey(const char* key) {
   if (strcmp(key, "right") == 0) return kHidArrowRight;
   if (strcmp(key, "l") == 0) return kHidKeyL;
   if (strcmp(key, "m") == 0) return kHidKeyM;
-  if (strcmp(key, "c") == 0) return kHidKeyC;
   if (strcmp(key, "space") == 0) return kHidSpace;
   return 0;
 }
@@ -149,7 +149,6 @@ const char* testKeyName(const char* key) {
   if (strcmp(key, "right") == 0) return "ArrowRight";
   if (strcmp(key, "l") == 0) return "KeyL";
   if (strcmp(key, "m") == 0) return "KeyM";
-  if (strcmp(key, "c") == 0) return "KeyC";
   if (strcmp(key, "space") == 0) return "Space";
   return "";
 }
@@ -320,8 +319,8 @@ void runVision() {
     result = g_landmarks.classify(g_landmark_features);
     const GestureId pose = poseFromLandmarks(g_landmark_features);
     if (pose == kGestureOpenPalm || pose == kGesturePointUp || pose == kGesturePointDown ||
-        pose == kGestureThumbsUp || pose == kGestureFist || pose == kGestureCHand ||
-        pose == kGestureThumbLeft || pose == kGestureThumbRight) {
+        pose == kGestureThumbsUp || pose == kGestureFist || pose == kGestureThumbLeft ||
+        pose == kGestureThumbRight) {
       preferPose(&result, pose);
       g_active_model = g_landmarks.domain();
     } else if (result.id == kGesturePointUp && result.confidence >= kPointUpFireThreshold) {

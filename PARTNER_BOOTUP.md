@@ -86,6 +86,9 @@ Poses in the UI:
 | Index down | Point one finger down |
 | Thumbs up | Thumb up, other fingers closed |
 | Open palm | Open hand, fingers spread |
+| Closed fist | All fingers closed, thumb tucked |
+| Thumb left | Thumb points left, other fingers closed |
+| Thumb right | Thumb points right, other fingers closed |
 | No gesture | No hand in the picture |
 
 Tips:
@@ -133,6 +136,9 @@ The board is a Bluetooth keyboard. It does not open TikTok by itself.
 | Index down | Down arrow | Previous video |
 | Thumbs up | L | Like |
 | Open palm | Space | Play / pause |
+| Closed fist | none | Recognized, no key |
+| Thumb left | Left arrow | Seek back |
+| Thumb right | Right arrow | Seek forward |
 
 If nothing happens, check Bluetooth first, then make sure TikTok is the focused window.
 

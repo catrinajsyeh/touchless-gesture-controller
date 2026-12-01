@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "model" / "dataset"
 WEIGHTS = ROOT / "model" / "deployment" / "weights.npz"
-LABELS = ["POINT_UP", "POINT_DOWN", "THUMBS_UP", "OPEN_PALM", "FIST", "C_HAND", "THUMB_LEFT", "THUMB_RIGHT", "NO_GESTURE"]
+LABELS = ["POINT_UP", "POINT_DOWN", "THUMBS_UP", "OPEN_PALM", "FIST", "THUMB_LEFT", "THUMB_RIGHT", "NO_GESTURE"]
 MINIMUM = 20
 
 _train_lock = threading.Lock()

@@ -6,7 +6,6 @@ const POSES = [
   { id: "THUMBS_UP", name: "Thumbs up", how: "Thumb up, other fingers closed" },
   { id: "OPEN_PALM", name: "Open palm", how: "Open hand, fingers spread" },
   { id: "FIST", name: "Closed fist", how: "All fingers closed, thumb tucked" },
-  { id: "C_HAND", name: "C shape", how: "Thumb and index make a C" },
   { id: "THUMB_LEFT", name: "Thumb left", how: "Thumb points left, other fingers closed" },
   { id: "THUMB_RIGHT", name: "Thumb right", how: "Thumb points right, other fingers closed" },
   { id: "NO_GESTURE", name: "No gesture", how: "No hand in the picture" },
@@ -34,8 +33,12 @@ const confidence = document.getElementById("confidence");
 const scores = document.getElementById("scores");
 
 function poseButtons() {
-  poses.innerHTML = "";
   const counts = (state.live && state.live.dataset) || {};
+  const signature = POSES.map((pose) => `${pose.id}:${counts[pose.id] || 0}:${state.pose === pose.id ? 1 : 0}`).join("|");
+  if (poses.dataset.signature === signature) return;
+  const top = poses.scrollTop;
+  poses.dataset.signature = signature;
+  poses.innerHTML = "";
   POSES.forEach((pose) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -48,6 +51,7 @@ function poseButtons() {
     });
     poses.appendChild(button);
   });
+  poses.scrollTop = top;
 }
 
 function showPhoto(frame) {

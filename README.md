@@ -14,12 +14,15 @@ That file has the plug-in steps, the two commands to start, Bluetooth pairing, a
 
 ## Gestures
 
-| Pose | Key | TikTok |
+| Pose | Key | Effect |
 | --- | --- | --- |
 | Index finger up | Up arrow | Next video |
 | Index finger down | Down arrow | Previous video |
 | Thumbs up | L | Like |
 | Open palm | Space | Play / pause |
+| Closed fist, thumb tucked | none | Recognized, no key |
+| Thumb left | Left arrow | Seek back |
+| Thumb right | Right arrow | Seek forward |
 | No hand / unclear | none | No command |
 
 A pose fires once. Drop your hand before the same pose can fire again.

@@ -2,7 +2,7 @@
 
 POINT_UP = 0
 THUMBS_UP = 2
-NO_GESTURE = 8
+NO_GESTURE = 7
 POINT_UP_FIRE = 0.35
 THUMBS_UP_FIRE = 0.32
 
@@ -12,7 +12,7 @@ class DecisionModel:
         self.threshold = 0.45
         self.neutral_floor = 0.22
         self.cooldown_ms = 700
-        self.enabled = [True] * 9
+        self.enabled = [True] * (NO_GESTURE + 1)
         self.saw_neutral = True
         self.has_fired = False
         self.model_ready = False

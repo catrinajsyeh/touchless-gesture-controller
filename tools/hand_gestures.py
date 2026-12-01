@@ -1,4 +1,4 @@
-"""Read the four poses from a hand skeleton.
+"""Read the target poses from a hand skeleton.
 
 This uses the same MediaPipe hand model as the course workshop. The tracker
 returns 21 points on the hand, so the face and the room are not part of the
@@ -19,7 +19,6 @@ NAMES = {
     "THUMBS_UP": "Thumbs up",
     "OPEN_PALM": "Open palm",
     "FIST": "Closed fist",
-    "C_HAND": "C shape",
     "THUMB_LEFT": "Thumb left",
     "THUMB_RIGHT": "Thumb right",
     "NO_GESTURE": "No gesture",
@@ -63,55 +62,18 @@ def classify_landmarks(hand):
         "POINT_DOWN": 0.9,
         "THUMB_LEFT": 0.9,
         "THUMB_RIGHT": 0.9,
-        "C_HAND": 0.9,
         "FIST": 0.9,
     }
     return label, confidence.get(label, 0.2)
 
 
 def pose_from_features(features):
-    """Pose from 42 wrist-normalized points. Mirrors the board-side check."""
-    pts = np.asarray(features, dtype=np.float32).reshape(21, 2)
-
-    def dist(a, b):
-        return float(np.linalg.norm(pts[a] - pts[b]))
-
-    def from_wrist(i):
-        return float(np.linalg.norm(pts[i]))
-
-    def extended(tip, pip, mcp):
-        return from_wrist(tip) > from_wrist(pip) * 1.12 and dist(tip, mcp) > dist(pip, mcp)
-
-    index = extended(8, 6, 5)
-    middle = extended(12, 10, 9)
-    ring = extended(16, 14, 13)
-    pinky = extended(20, 18, 17)
-    thumb = extended(4, 3, 2)
-    if index and middle and ring and pinky:
-        return "OPEN_PALM"
-    other_tips_y = min(float(pts[8, 1]), float(pts[12, 1]), float(pts[16, 1]), float(pts[20, 1]))
-    thumb_highest = pts[4, 1] < other_tips_y - 0.08
-    thumb_raised = pts[4, 1] < pts[3, 1] and pts[4, 1] < pts[2, 1]
-    if thumb_highest and thumb_raised and not (index and middle):
-        return "THUMBS_UP"
-    folded = not middle and not ring and not pinky
-    # A sideways thumb is farther left or right than it is up or down.
-    if folded and not index and thumb:
-        dx = float(pts[4, 0])
-        dy = float(pts[4, 1])
-        if abs(dx) > abs(dy) + 0.08 and abs(dx) > 0.45:
-            return "THUMB_LEFT" if dx < 0 else "THUMB_RIGHT"
-    if index and folded and pts[8, 1] < pts[5, 1] - 0.05:
-        return "POINT_UP"
-    if index and folded and pts[8, 1] > pts[5, 1] + 0.05:
-        return "POINT_DOWN"
-    gap = dist(4, 8)
-    knuckles_out = from_wrist(5) > 0.15
-    if folded and not index and knuckles_out and 0.22 < gap < 0.62 and from_wrist(4) > 0.2:
-        return "C_HAND"
-    if folded and not index and knuckles_out and not thumb and gap < 0.45:
-        return "FIST"
-    return "NO_GESTURE"
+    """Pose from 42 wrist-normalized points. Same function as the firmware port."""
+    try:
+        from tools.check_rules import pose_from_features as port
+    except ImportError:
+        from check_rules import pose_from_features as port
+    return port(features)
 
 
 def features_from_hand(hand):
@@ -291,8 +253,8 @@ def _self_check():
     sea[13], sea[14], sea[16] = _Point(0.72, 0.62), _Point(0.74, 0.70), _Point(0.72, 0.74)
     sea[17], sea[18], sea[20] = _Point(0.78, 0.64), _Point(0.80, 0.72), _Point(0.78, 0.76)
     sea[1], sea[2], sea[3], sea[4] = _Point(0.46, 0.68), _Point(0.40, 0.72), _Point(0.36, 0.68), _Point(0.40, 0.62)
-    assert classify_landmarks(sea)[0] == "C_HAND", classify_landmarks(sea)
-    assert pose_from_features(features_from_hand(sea)) == "C_HAND"
+    # The old C example is a closed hand under the fist rule. It must not be a thumb or a point.
+    assert pose_from_features(features_from_hand(sea)) == "FIST", pose_from_features(features_from_hand(sea))
 
     left = _hand()
     left[5], left[6], left[8] = _Point(0.58, 0.58), _Point(0.58, 0.66), _Point(0.56, 0.70)
