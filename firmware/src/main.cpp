@@ -34,6 +34,8 @@ HandWindow g_hand = {};
 uint32_t g_hand_ms = 0;
 float g_landmark_features[42];
 bool g_landmarks_ready = false;
+uint32_t g_landmark_seq = 0;
+uint32_t g_decided_seq = 0;
 uint32_t g_landmark_ms = 0;
 const char* g_active_model = "none";
 
@@ -246,7 +248,7 @@ void handle(const DeviceCommand& command) {
       break;
     case DeviceCommand::kLandmarks:
       g_hand.present = command.flag != 0;
-      g_hand_ms = millis();
+      g_landmark_seq++;
       g_landmarks_ready = command.flag != 0 && command.landmark_count == 42;
       if (g_landmarks_ready) {
         memcpy(g_landmark_features, command.landmarks, sizeof(g_landmark_features));
@@ -344,8 +346,11 @@ void runVision() {
     g_active_model = "none";
   }
   const uint32_t inference_us = micros() - infer_started;
-  const DecisionOutcome outcome =
-      g_decision.update(result.id, result.confidence, millis(), g_keyboard.connected());
+  DecisionOutcome outcome = {false, "waiting"};
+  if (g_landmark_seq != g_decided_seq) {
+    g_decided_seq = g_landmark_seq;
+    outcome = g_decision.update(result.id, result.confidence, millis(), g_keyboard.connected());
+  }
 
   bool fired = false;
   const char* key_name = "";

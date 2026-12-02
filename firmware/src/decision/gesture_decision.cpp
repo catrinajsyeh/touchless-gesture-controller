@@ -61,8 +61,17 @@ DecisionOutcome GestureDecision::update(GestureId gesture, float confidence, uin
   const bool neutral = gesture == kGestureNone || confidence < neutral_floor_;
   if (neutral) {
     saw_neutral_ = true;
+    candidate_ = kGestureNone;
+    candidate_count_ = 0;
     return {false, gesture == kGestureNone ? "neutral" : "uncertain"};
   }
+  if (gesture != candidate_) {
+    candidate_ = gesture;
+    candidate_count_ = 1;
+  } else if (candidate_count_ < 255) {
+    candidate_count_++;
+  }
+  if (candidate_count_ < min_frames_) return {false, "settling"};
   // Index-up often peaks near 40% on a live hand. Thumbs-up is softer still.
   const float need = (gesture == kGestureThumbsUp) ? kThumbsUpFireThreshold
                      : (gesture == kGesturePointUp) ? kPointUpFireThreshold

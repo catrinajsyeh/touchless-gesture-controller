@@ -23,6 +23,10 @@ class GestureDecision {
   void setModelReady(bool ready);
   void setSuspended(bool suspended);
 
+  uint8_t min_frames_ = 2;
+  GestureId candidate_ = kGestureNone;
+  uint8_t candidate_count_ = 0;
+
   float threshold() const { return threshold_; }
   float neutralFloor() const { return neutral_floor_; }
   uint32_t cooldownMs() const { return cooldown_ms_; }

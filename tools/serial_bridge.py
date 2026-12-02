@@ -29,6 +29,9 @@ from tools.protocol import BAUD, BRIDGE_HOST, BRIDGE_PORT
 RESULTS = ROOT / "evaluation" / "results" / "latest.json"
 LOG_PATH = ROOT / "evaluation" / "results" / "session.jsonl"
 
+TRACE_TAG = os.environ.get("TRACE_TAG")
+TRACE_CSV = Path(__file__).resolve().parent.parent / "model" / "training" / "trace.csv"
+
 state = {
     "serial_open": False,
     "port": None,
@@ -413,6 +416,11 @@ def watch_hands():
         encoded = base64.b64encode(found["jpeg"]).decode("ascii")
         box = found.get("box") or {"x": 0, "y": 0, "w": 1, "h": 1}
         features = found.get("features")
+        if TRACE_TAG:
+            vals = features if (found["hand"] and features) else [0.0] * 42
+            with open(TRACE_CSV, "a") as f:
+                f.write(f"{TRACE_TAG},{time.time():.3f},{int(bool(found['hand']))}," + ",".join(f"{v:.4f}" for v in vals) + "\n")
+            print(f"{time.time():.2f} {'HAND' if found['hand'] else '----'} py={found.get('label')}", flush=True)
         if found["hand"] and features and len(features) == 42:
             if RECORD_LABEL and time.time() - last_log > 0.1:
                 last_log = time.time()
