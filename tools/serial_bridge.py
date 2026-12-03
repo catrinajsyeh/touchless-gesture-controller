@@ -56,7 +56,6 @@ KEYS = {
     "POINT_DOWN": "down",
     "THUMBS_UP": "l",
     "OPEN_PALM": "space",
-    "FIST": "m",
     "THUMB_LEFT": "left",
     "THUMB_RIGHT": "right",
 }

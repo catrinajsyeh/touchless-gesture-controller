@@ -71,7 +71,7 @@ def start_train():
     with _train_lock:
         if _train["status"] == "running":
             return False
-        missing = [name for name, count in counts().items() if count < MINIMUM]
+        missing = [name for name, count in counts().items() if name != "FIST" and count < MINIMUM]
         if missing:
             _train["status"] = "error"
             _train["message"] = "Each pose needs at least 20 photos. Still short: " + ", ".join(missing)

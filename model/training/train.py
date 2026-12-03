@@ -25,6 +25,8 @@ def load_split(dataset, seed=7, test_fraction=0.2, minimum=20):
     for label, name in enumerate(LABELS):
         paths = sorted((dataset / name).glob("*.png")) + sorted((dataset / name).glob("*.jpg"))
         counts[name] = len(paths)
+        if name == "FIST":
+            continue
         if len(paths) < minimum:
             raise SystemExit(
                 f"{name} has {len(paths)} images. Collect at least {minimum} with tools/collect_dataset.py."

@@ -322,6 +322,10 @@ void runVision() {
     result.scores[kGestureNone] = 1.0f;
     g_active_model = "none";
   }
+  if (result.id == kGestureFist) {
+    result = idleGesture();
+    g_active_model = "unrecognized";
+  }
   const uint32_t inference_us = micros() - infer_started;
   DecisionOutcome outcome = {false, "waiting"};
   if (g_landmark_seq != g_decided_seq) {
