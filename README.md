@@ -6,11 +6,9 @@ A Freenove ESP32-S3 camera watches your hand. The board runs a landmark gesture 
 
 ## Start here
 
-If you are taking over the hardware, follow:
+To flash the board, start the camera, and pair **Touchless Keys**, follow:
 
-**[PARTNER_BOOTUP.md](PARTNER_BOOTUP.md)**
-
-That file has the plug-in steps, the two commands to start, Bluetooth pairing, and TikTok testing.
+**[docs/flash-and-start.md](docs/flash-and-start.md)**
 
 ## Gestures
 
@@ -20,7 +18,6 @@ That file has the plug-in steps, the two commands to start, Bluetooth pairing, a
 | Index finger down | Down arrow | Previous video |
 | Thumbs up | L | Like |
 | Open palm | Space | Play / pause |
-| Closed fist, thumb tucked | none | Recognized, no key |
 | Thumb left | Left arrow | Seek back |
 | Thumb right | Right arrow | Seek forward |
 | No hand / unclear | none | No command |
@@ -43,7 +40,7 @@ The dashboard at http://127.0.0.1:8733 is a monitor and training UI. It is not t
 
 | Path | Purpose |
 | --- | --- |
-| `PARTNER_BOOTUP.md` | Partner day-1 boot guide |
+| `docs/flash-and-start.md` | Flash, start, and Touchless Keys pairing |
 | `firmware/` | ESP32 firmware |
 | `dashboard/` | Live UI |
 | `tools/serial_bridge.py` | USB bridge |
@@ -64,4 +61,4 @@ The dashboard at http://127.0.0.1:8733 is a monitor and training UI. It is not t
 | User study | Protocol ready, no sessions run yet |
 | Power numbers | Need a USB meter |
 
-Older checklist notes: [WHAT_TO_DO.md](WHAT_TO_DO.md). Prefer `PARTNER_BOOTUP.md` for getting the board running.
+Older checklist notes: [WHAT_TO_DO.md](WHAT_TO_DO.md). Getting the board running: [docs/flash-and-start.md](docs/flash-and-start.md).

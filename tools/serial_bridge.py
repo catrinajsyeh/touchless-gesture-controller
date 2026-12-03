@@ -114,7 +114,7 @@ def reader(port_name):
     global serial_port, stop
     while not stop:
         try:
-            link = serial.Serial(port_name, BAUD, timeout=1)
+            link = serial.Serial(port_name, BAUD, timeout=0.02)
         except serial.SerialException as exc:
             with lock:
                 state["serial_open"] = False
@@ -130,10 +130,12 @@ def reader(port_name):
         buffer = b""
         try:
             while not stop:
-                chunk = link.read(512)
+                waiting = link.in_waiting
+                chunk = link.read(waiting or 1)
                 if not chunk:
                     continue
                 buffer += chunk
+                latest_jpeg = None
                 while b"\n" in buffer:
                     line, buffer = buffer.split(b"\n", 1)
                     text = line.decode("utf-8", errors="ignore").strip()
@@ -145,9 +147,8 @@ def reader(port_name):
                         continue
                     kind = payload.get("type")
                     if kind == "frame" and payload.get("fmt") == "jpeg":
-                        with lock:
-                            state["jpeg_seq"] += 1
-                            state["frame"] = payload
+                        latest_jpeg = payload
+                        continue
                     elif kind == "frame":
                         global gray_seq
                         with lock:
@@ -163,6 +164,10 @@ def reader(port_name):
                     if kind != "frame":
                         with LOG_PATH.open("a", encoding="utf-8") as handle:
                             handle.write(text + "\n")
+                if latest_jpeg is not None:
+                    with lock:
+                        state["jpeg_seq"] += 1
+                        state["frame"] = latest_jpeg
         except serial.SerialException as exc:
             with lock:
                 state["serial_open"] = False
@@ -208,6 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                 "status": state["status"],
                 "inference": state["inference"],
                 "frame": state["frame"],
+                "jpeg_seq": state["jpeg_seq"],
                 "activity": list(state["activity"]),
                 "logs": list(state["logs"]),
                 "evaluation": evaluation,
@@ -413,7 +419,6 @@ def watch_hands():
         if found is None:
             seen = seq
             continue
-        encoded = base64.b64encode(found["jpeg"]).decode("ascii")
         box = found.get("box") or {"x": 0, "y": 0, "w": 1, "h": 1}
         features = found.get("features")
         if TRACE_TAG:
@@ -426,20 +431,10 @@ def watch_hands():
                 last_log = time.time()
                 with open(REAL_CSV, "a") as f:
                     f.write(RECORD_LABEL + "," + ",".join(f"{v:.5f}" for v in features) + "\n")
-            # Thumbs-up is the easy-to-miss class; pull features toward a clear
-            # prototype when the class tracker already sees thumbs up.
-            if found.get("label") == "THUMBS_UP":
-                from tools.hand_gestures import strengthen_thumbs_features
-
-                features = strengthen_thumbs_features(features)
             command = {"cmd": "landmarks", "hand": 1, "f": features}
         else:
             command = {"cmd": "landmarks", "hand": 0, "f": [0.0] * 42}
         with lock:
-            if state.get("jpeg_seq") == seq:
-                updated = dict(frame)
-                updated["data"] = encoded
-                state["frame"] = updated
             state["hand"] = {
                 "hand": found["hand"],
                 "box": box,

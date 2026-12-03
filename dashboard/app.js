@@ -1,14 +1,13 @@
 const BRIDGE = "http://127.0.0.1:8765";
 
 const POSES = [
-  { id: "POINT_UP", name: "Index up", how: "Point one finger up" },
-  { id: "POINT_DOWN", name: "Index down", how: "Point one finger down" },
-  { id: "THUMBS_UP", name: "Thumbs up", how: "Thumb up, other fingers closed" },
-  { id: "OPEN_PALM", name: "Open palm", how: "Open hand, fingers spread" },
-  { id: "FIST", name: "Closed fist", how: "All fingers closed, thumb tucked" },
-  { id: "THUMB_LEFT", name: "Thumb left", how: "Thumb points left, other fingers closed" },
-  { id: "THUMB_RIGHT", name: "Thumb right", how: "Thumb points right, other fingers closed" },
-  { id: "NO_GESTURE", name: "No gesture", how: "No hand in the picture" },
+  { id: "POINT_UP", name: "Index up", how: "Point one finger up", score: 0 },
+  { id: "POINT_DOWN", name: "Index down", how: "Point one finger down", score: 1 },
+  { id: "THUMBS_UP", name: "Thumbs up", how: "Thumb up, other fingers closed", score: 2 },
+  { id: "OPEN_PALM", name: "Open palm", how: "Open hand, fingers spread", score: 3 },
+  { id: "THUMB_LEFT", name: "Thumb left", how: "Thumb points left, other fingers closed", score: 5 },
+  { id: "THUMB_RIGHT", name: "Thumb right", how: "Thumb points right, other fingers closed", score: 6 },
+  { id: "NO_GESTURE", name: "No gesture", how: "No hand in the picture", score: 7 },
 ];
 
 const NAMES = Object.fromEntries(POSES.map((pose) => [pose.id, pose.name]));
@@ -60,7 +59,7 @@ function showPhoto(frame) {
     empty.hidden = false;
     return;
   }
-  const stamp = `${frame.w}x${frame.h}:${frame.data.length}:${frame.data.slice(-24)}`;
+  const stamp = `${state.live && state.live.jpeg_seq}:${frame.data.length}:${frame.data.slice(-16)}`;
   if (stamp !== state.photoStamp) {
     state.photoStamp = stamp;
     photo.src = `data:image/jpeg;base64,${frame.data}`;
@@ -95,7 +94,11 @@ async function post(path, body) {
   return payload;
 }
 
+let polling = false;
+
 async function poll() {
+  if (polling) return;
+  polling = true;
   try {
     const response = await fetch(`${BRIDGE}/state`);
     if (!response.ok) throw new Error("offline");
@@ -114,6 +117,8 @@ async function poll() {
     showPhoto(null);
     poseButtons();
     renderTrain();
+  } finally {
+    polling = false;
   }
 }
 
@@ -139,7 +144,7 @@ function renderHand() {
   confidence.textContent = detail;
   const values = inference && inference.scores;
   scores.innerHTML = Array.isArray(values)
-    ? POSES.map((pose, index) => `<li><span>${pose.name}</span><span>${Math.round((values[index] || 0) * 100)}%</span></li>`).join("")
+    ? POSES.map((pose) => `<li><span>${pose.name}</span><span>${Math.round((values[pose.score] || 0) * 100)}%</span></li>`).join("")
     : "";
 }
 
@@ -206,5 +211,5 @@ trainButton.addEventListener("click", async () => {
 });
 
 poseButtons();
-setInterval(poll, 300);
+setInterval(poll, 60);
 poll();

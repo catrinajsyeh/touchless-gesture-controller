@@ -50,66 +50,44 @@ Classification idleGesture() {
 
 float featX(const float* features, int index) { return features[index * 2]; }
 
-float featY(const float* features, int index) { return features[index * 2 + 1]; }
-
 float featDist(const float* features, int a, int b) {
   const float dx = featX(features, a) - featX(features, b);
-  const float dy = featY(features, a) - featY(features, b);
+  const float dy = features[a * 2 + 1] - features[b * 2 + 1];
   return sqrtf(dx * dx + dy * dy);
 }
 
-float fromWrist(const float* features, int index) {
-  const float x = featX(features, index);
-  const float y = featY(features, index);
-  return sqrtf(x * x + y * y);
-}
+float fromWrist(const float* features, int index) { return featDist(features, index, 0); }
 
 bool fingerExtended(const float* features, int tip, int pip, int mcp) {
   return fromWrist(features, tip) > fromWrist(features, pip) * 1.12f &&
          featDist(features, tip, mcp) > featDist(features, pip, mcp);
 }
 
-// Wrist-normalized landmarks. Image y grows downward, so a smaller y is higher.
-// Keep this identical to tools/check_rules.py pose_from_features.
-GestureId poseFromLandmarks(const float* features) {
+// Index up is one finger. Open palm is a spread hand with the thumb out.
+// Thumb left and thumb right need the thumb stretched sideways. A tucked fist does not.
+bool poseMatchesHand(GestureId id, const float* features) {
   const bool index = fingerExtended(features, 8, 6, 5);
   const bool middle = fingerExtended(features, 12, 10, 9);
   const bool ring = fingerExtended(features, 16, 14, 13);
   const bool pinky = fingerExtended(features, 20, 18, 17);
   const bool thumb = fingerExtended(features, 4, 3, 2);
-  if (index && middle && ring && pinky && featY(features, 12) < featY(features, 9)) return kGestureOpenPalm;
-
-  const float other_tips_y =
-      fminf(fminf(featY(features, 8), featY(features, 12)), fminf(featY(features, 16), featY(features, 20)));
-  const bool thumb_highest = featY(features, 4) < other_tips_y - 0.35f;
-  const bool thumb_raised = featY(features, 4) < featY(features, 3) && featY(features, 4) < featY(features, 2);
-  if (index && !ring && !pinky && featY(features, 8) > featY(features, 5) + 0.05f) return kGesturePointDown;
-  if (thumb_highest && thumb_raised && fabsf(featY(features, 4)) > fabsf(featX(features, 4)) + 0.3f && !(index && middle)) return kGestureThumbsUp;
-
-  const bool folded = !middle && !ring && !pinky;
-  // A sideways thumb is farther left or right than it is up or down.
-  if (folded && !index && thumb) {
-    const float dx = featX(features, 4);
-    const float dy = featY(features, 4);
-    if (fabsf(dx) > 0.5f && fabsf(dx) > fabsf(dy) * 0.75f) {
-      return dx < 0.0f ? kGestureThumbLeft : kGestureThumbRight;
+  const bool folded = !index && !middle && !ring && !pinky;
+  const float thumb_x = featX(features, 4);
+  if (id == kGestureFist) return false;
+  if (id == kGestureThumbLeft) return folded && thumb && thumb_x <= -0.50f;
+  if (id == kGestureThumbRight) return folded && thumb && thumb_x >= 0.50f;
+  if (id == kGesturePointUp) return index && !middle && !ring && !pinky;
+  if (id == kGestureOpenPalm) {
+    if (!(index && middle && ring && pinky && thumb)) return false;
+    const int tips[4] = {8, 12, 16, 20};
+    float closest = 1.0f;
+    for (int i = 0; i < 3; ++i) {
+      const float gap = fabsf(featX(features, tips[i]) - featX(features, tips[i + 1]));
+      if (gap < closest) closest = gap;
     }
+    return closest >= 0.07f;
   }
-  if (index && folded && featY(features, 8) < featY(features, 5) - 0.05f) return kGesturePointUp;
-  if (index && folded && featY(features, 8) > featY(features, 5) + 0.05f) return kGesturePointDown;
-
-  const float gap = featDist(features, 4, 8);
-  const bool knuckles_out = fromWrist(features, 5) > 0.15f;
-  if (folded && !index && knuckles_out && !thumb && gap < 0.45f) return kGestureFist;
-  return kGestureNone;
-}
-
-void preferPose(Classification* result, GestureId pose) {
-  result->id = pose;
-  result->confidence = 0.92f;
-  result->model_ready = true;
-  for (int i = 0; i < kGestureCount; ++i) result->scores[i] = 0.0f;
-  result->scores[pose] = 0.92f;
+  return true;
 }
 
 void setLed(bool on) {
@@ -269,7 +247,7 @@ void runVision() {
   const uint32_t started = micros();
   const uint32_t now_preview = millis();
   const bool send_color = snapshot.layout == kPixelsJpeg && g_preview &&
-                          (uint32_t)(now_preview - g_last_preview_ms) > 180;
+                          (uint32_t)(now_preview - g_last_preview_ms) > 30;
   uint8_t* jpeg_copy = nullptr;
   size_t jpeg_len = 0;
   int jpeg_w = 0;
@@ -312,25 +290,17 @@ void runVision() {
 
   const uint32_t infer_started = micros();
   Classification result = {};
-  // No hand in frame is idle: do not let the CNN call the room an open palm.
-  // A real open palm (four fingers out) still becomes Space. Index up still
-  // becomes ArrowUp, including when the learned score is only about 40%.
+  // The learned model on the board picks the pose. Finger rules do not replace it.
+  // No hand in frame stays idle so an empty picture cannot become a key.
   const bool bridge_recent = g_hand_ms != 0 && (uint32_t)(millis() - g_hand_ms) < 1000;
   const bool landmark_now = g_landmarks_ready && (uint32_t)(millis() - g_landmark_ms) < 700;
   if (landmark_now && g_landmarks.ready()) {
     result = g_landmarks.classify(g_landmark_features);
-    const GestureId pose = poseFromLandmarks(g_landmark_features);
-    if (pose == kGestureOpenPalm || pose == kGesturePointUp || pose == kGesturePointDown ||
-        pose == kGestureThumbsUp || pose == kGestureFist || pose == kGestureThumbLeft ||
-        pose == kGestureThumbRight) {
-      preferPose(&result, pose);
-      g_active_model = g_landmarks.domain();
-    } else if (result.id == kGesturePointUp && result.confidence >= kPointUpFireThreshold) {
-      // Learned index-up around 40% still sends Up when the skeleton is unclear.
-      g_active_model = g_landmarks.domain();
-    } else {
+    if (!poseMatchesHand(result.id, g_landmark_features)) {
       result = idleGesture();
       g_active_model = "unrecognized";
+    } else {
+      g_active_model = g_landmarks.domain();
     }
   } else if (bridge_recent && !hand_now) {
     result = idleGesture();
@@ -354,7 +324,7 @@ void runVision() {
 
   bool fired = false;
   const char* key_name = "";
-  if (outcome.send_key) {
+  if (outcome.send_key && result.id < kGestureCount && kBindings[result.id].sends_key) {
     const GestureBinding& binding = kBindings[result.id];
     fired = g_keyboard.tap(binding.hid);
     key_name = binding.key_name;
@@ -430,7 +400,7 @@ void loop() {
 
   if (g_camera.ok()) {
     static uint32_t last_vision_ms = 0;
-    if ((uint32_t)(millis() - last_vision_ms) >= 90) {
+    if ((uint32_t)(millis() - last_vision_ms) >= 20) {
       runVision();
       last_vision_ms = millis();
     }

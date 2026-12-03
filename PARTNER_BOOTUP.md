@@ -1,5 +1,7 @@
 # Partner boot-up guide
 
+The current flash, start, and Bluetooth steps are in [docs/flash-and-start.md](docs/flash-and-start.md). Follow that file. A closed fist is not a command.
+
 Use this if you are taking over the Freenove ESP32 and want to see live gestures and TikTok keys.
 
 Repo: https://github.com/catrinajsyeh/touchless-gesture-controller
@@ -85,8 +87,7 @@ Poses in the UI:
 | Index up | Point one finger up |
 | Index down | Point one finger down |
 | Thumbs up | Thumb up, other fingers closed |
-| Open palm | Open hand, fingers spread |
-| Closed fist | All fingers closed, thumb tucked |
+| Open palm | Open hand, fingers spread, thumb out |
 | Thumb left | Thumb points left, other fingers closed |
 | Thumb right | Thumb points right, other fingers closed |
 | No gesture | No hand in the picture |
@@ -136,7 +137,6 @@ The board is a Bluetooth keyboard. It does not open TikTok by itself.
 | Index down | Down arrow | Previous video |
 | Thumbs up | L | Like |
 | Open palm | Space | Play / pause |
-| Closed fist | none | Recognized, no key |
 | Thumb left | Left arrow | Seek back |
 | Thumb right | Right arrow | Seek forward |
 

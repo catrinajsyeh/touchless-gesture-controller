@@ -1,10 +1,8 @@
-"""Exact port of firmware/src/main.cpp poseFromLandmarks.
+"""Offline geometric check of wrist-normalized landmarks.
 
+The live pose comes from the on-device model. This file does not decide keys.
 Feature layout matches the firmware helpers: X = f[2 * i], Y = f[2 * i + 1].
 Image y grows downward, so a smaller y is higher.
-
-This file is the Python source of the rule. tools/hand_gestures.py calls it,
-and the C++ function in firmware/src/main.cpp must stay the same.
 """
 
 from __future__ import annotations
