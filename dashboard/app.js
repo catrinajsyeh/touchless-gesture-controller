@@ -12,9 +12,34 @@ const POSES = [
 
 const NAMES = Object.fromEntries(POSES.map((pose) => [pose.id, pose.name]));
 
+const TARGETS = [
+  {
+    id: "youtube",
+    name: "YouTube",
+    detail: "Volume, seek, and play on one video.",
+    url: "https://www.youtube.com/watch?v=lYXtL5TreOE",
+    keys: "Index up and down change volume. Thumb left and right seek. Thumbs up seeks forward. Open palm plays or pauses.",
+  },
+  {
+    id: "tiktok",
+    name: "TikTok",
+    detail: "Next video, like, and play.",
+    url: "https://www.tiktok.com/en/",
+    keys: "Index up and down move between videos. Thumbs up likes. Open palm plays or pauses. Thumb left and right seek.",
+  },
+  {
+    id: "cooking",
+    name: "Cooking",
+    detail: "Scroll the turkey recipe.",
+    url: "https://www.thekitchn.com/how-to-cook-a-turkey-the-simplest-easiest-method-cooking-lessons-from-the-kitchn-160905",
+    keys: "Index up and down scroll the recipe. Open palm pages down. The other gestures do not change this page.",
+  },
+];
+
 const state = {
   tab: "train",
   pose: "POINT_UP",
+  target: null,
   live: null,
   busy: false,
   photoStamp: "",
@@ -161,9 +186,37 @@ function setTab(tab) {
   document.getElementById("tabCheck").classList.toggle("is-on", tab === "check");
   document.getElementById("trainPane").hidden = tab !== "train";
   document.getElementById("checkPane").hidden = tab !== "check";
-  document.getElementById("title").textContent = tab === "train" ? "Train the gestures" : "Check the model";
+  document.getElementById("title").textContent = tab === "train" ? "Train the gestures" : "Check";
   renderHand();
+  armKeys();
 }
+
+function showPicker() {
+  document.getElementById("picker").hidden = false;
+  document.getElementById("studio").hidden = true;
+  post("/keys", { value: false }).catch(() => {});
+}
+
+function chooseTarget(target) {
+  state.target = target.id;
+  document.getElementById("picker").hidden = true;
+  document.getElementById("studio").hidden = false;
+  document.getElementById("eyebrow").textContent = "Touchless";
+  document.getElementById("targetHelp").textContent = target.keys;
+  document.getElementById("checkNote").textContent = target.keys;
+  setTab("check");
+}
+
+document.getElementById("targets").innerHTML = TARGETS.map((target) =>
+  `<a class="target" data-target="${target.id}" href="${target.url}" target="_blank" rel="noopener"><strong>${target.name}</strong><span>${target.detail}</span></a>`
+).join("");
+document.getElementById("targets").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-target]");
+  if (!button) return;
+  const target = TARGETS.find((item) => item.id === button.dataset.target);
+  if (target) chooseTarget(target);
+});
+document.getElementById("changePage").addEventListener("click", showPicker);
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));

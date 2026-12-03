@@ -4,51 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Touchless training</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
-  <main class="page">
-    <header class="top">
-      <div>
-        <p class="eyebrow">Touchless</p>
-        <h1 id="title">Train the gestures</h1>
-      </div>
-      <nav class="tabs" aria-label="Sections">
-        <button type="button" id="tabTrain" class="tab is-on">Train</button>
-        <button type="button" id="tabCheck" class="tab">Check</button>
-      </nav>
-    </header>
+  <section class="picker" id="picker">
+    <p class="eyebrow">Touchless</p>
+    <h1>What should the gestures control?</h1>
+    <p class="status">Pick one. It opens in a new tab. Click that tab so the keys go there.</p>
+    <div class="targets" id="targets"></div>
+  </section>
 
-    <p class="status" id="linkStatus">Looking for the board…</p>
-
-    <div class="stage">
-      <div class="preview-wrap">
-        <img id="photo" alt="Camera view">
-        <p class="countdown" id="countdown" hidden>3</p>
-        <p class="empty" id="empty">Waiting for a picture from the board.</p>
-        <p class="seen" id="seen">Looking for a hand…</p>
-      </div>
-
-      <aside class="side">
-        <section id="trainPane">
-          <p class="choose">The skeleton is from class. The board model reads those finger points, not your face.</p>
-          <div class="poses" id="poses"></div>
-          <div class="actions">
-            <button type="button" id="save" class="primary">Save 10 photos of Index up</button>
-            <button type="button" id="train">Train model</button>
+  <main class="page" id="studio" hidden>
+    <div class="split">
+      <section class="pane">
+        <header class="top">
+          <div>
+            <p class="eyebrow" id="eyebrow">Touchless</p>
+            <h1 id="title">Check</h1>
           </div>
-          <p class="message" id="trainMsg"></p>
-        </section>
-
-        <section id="checkPane" hidden>
-          <p class="guess" id="guess">—</p>
-          <p class="confidence" id="confidence"></p>
-          <ul class="scores" id="scores"></ul>
-          <p class="help" id="checkNote">The word is the landmark model on the board. The green skeleton is the class hand finder. Connect Touchless Keys to send a key.</p>
-        </section>
-      </aside>
+          <nav class="tabs" aria-label="Sections">
+            <button type="button" id="changePage" class="tab">Change page</button>
+            <button type="button" id="tabTrain" class="tab">Train</button>
+            <button type="button" id="tabCheck" class="tab is-on">Check</button>
+          </nav>
+        </header>
+        <p class="status" id="linkStatus">Looking for the board…</p>
+        <p class="status" id="targetHelp"></p>
+        <div class="stage">
+          <div class="preview-wrap">
+            <img id="photo" alt="Camera view">
+            <p class="countdown" id="countdown" hidden>3</p>
+            <p class="empty" id="empty">Waiting for a picture from the board.</p>
+            <p class="seen" id="seen">Looking for a hand…</p>
+          </div>
+          <aside class="side">
+            <section id="trainPane" hidden>
+              <p class="choose">The skeleton is from class. The board model reads those finger points, not your face.</p>
+              <div class="poses" id="poses"></div>
+              <div class="actions">
+                <button type="button" id="save" class="primary">Save 10 photos of Index up</button>
+                <button type="button" id="train">Train model</button>
+              </div>
+              <p class="message" id="trainMsg"></p>
+            </section>
+            <section id="checkPane">
+              <p class="guess" id="guess">—</p>
+              <p class="confidence" id="confidence"></p>
+              <ul class="scores" id="scores"></ul>
+              <p class="help" id="checkNote">The word is the landmark model on the board. The green skeleton is the class hand finder. Connect Touchless Keys to send a key.</p>
+            </section>
+          </aside>
+        </div>
+      </section>
+      <section class="pane site-pane" id="sitePane" hidden></section>
     </div>
   </main>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

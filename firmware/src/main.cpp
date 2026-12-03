@@ -63,7 +63,8 @@ bool fingerExtended(const float* features, int tip, int pip, int mcp) {
          featDist(features, tip, mcp) > featDist(features, pip, mcp);
 }
 
-// Index up is one finger. Open palm is a spread hand with the thumb out.
+// Index up is one finger. Index down is that finger reaching down, not a thumbs-down.
+// Open palm is a spread hand with the thumb out.
 // Thumb left and thumb right need the thumb stretched sideways. A tucked fist does not.
 bool poseMatchesHand(GestureId id, const float* features) {
   const bool index = fingerExtended(features, 8, 6, 5);
@@ -77,6 +78,12 @@ bool poseMatchesHand(GestureId id, const float* features) {
   if (id == kGestureThumbLeft) return folded && thumb && thumb_x <= -0.50f;
   if (id == kGestureThumbRight) return folded && thumb && thumb_x >= 0.50f;
   if (id == kGesturePointUp) return index && !middle && !ring && !pinky;
+  if (id == kGesturePointDown) {
+    // Index down reaches the index well past its knuckle. Recorded index-down
+    // frames drop at least about 0.7; a fist, including thumbs down, stays near 0.1.
+    const float index_drop = features[8 * 2 + 1] - features[5 * 2 + 1];
+    return index_drop >= 0.35f;
+  }
   if (id == kGestureOpenPalm) {
     if (!(index && middle && ring && pinky && thumb)) return false;
     const int tips[4] = {8, 12, 16, 20};
